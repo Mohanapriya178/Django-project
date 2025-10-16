@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meditation & Wellness App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Import Google Fonts (optional: for professional typography) */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        /* Global Styles */
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #374151; /* Neutral gray for text */
+            background: linear-gradient(to bottom, #f0fdf4, #ecfdf5); /* Subtle green gradient bg */
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 1200px; /* Slightly wider for professional layout */
+        }
+        .page {
+            animation: fadeIn 0.3s ease-in-out; /* Smooth page transitions */
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hidden {
+            display: none !important;
+        }
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Navigation Enhancements */
+        #nav {
+            background: rgba(34, 197, 94, 0.05); /* Subtle green tint */
+            backdrop-filter: blur(10px); /* Modern glassmorphism effect */
+            border-bottom: 1px solid rgba(34, 197, 94, 0.1);
+            transition: all 0.3s ease;
+        }
+        #nav button {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.2s ease;
+            border-radius: 8px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+        }
+        #nav button:hover {
+            background: rgba(34, 197, 94, 0.1);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.15);
+        }
+        #nav button:hover::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        #nav button:hover::after {
+            left: 100%;
+        }
+        #nav button:focus-visible {
+            outline: 2px solid #10b981;
+            outline-offset: 2px;
+        }
+
+        /* Card and Section Styles */
+        .bg-white {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); /* Deeper, professional shadow */
+            border-radius: 16px; /* Softer corners */
+            transition: all 0.3s ease;
+            border: 1px solid rgba(34, 197, 94, 0.1);
+        }
+        .bg-white:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+        section, div[class*="bg-white"] {
+            background: linear-gradient(145deg, #ffffff, #f8fafc); /* Subtle inner gradient */
+        }
+
+        /* Button Enhancements (Global Override for Tailwind) */
+        button {
+            font-family: inherit;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        button:hover {
+            transform: translateY(-1px);
+        }
+        button:focus-visible {
+            outline: 2px solid #10b981;
+            outline-offset: 2px;
+        }
+        .bg-green-600 {
+            background: linear-gradient(135deg, #10b981, #059669); /* Gradient for depth */
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+        .bg-green-600:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+        .bg-red-600 {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+        .bg-red-600:hover {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Form Styles */
+        input, select, textarea {
+            transition: all 0.2s ease;
+            border-radius: 12px; /* Softer input borders */
+            padding: 0.75rem 1rem;
+            border: 2px solid #d1d5db; /* Tailwind gray-300 */
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+            transform: scale(1.02); /* Subtle zoom on focus */
+        }
+        input:invalid {
+            border-color: #ef4444;
+        }
+        input:valid {
+            border-color: #10b981;
+        }
+        label {
+            font-weight: 500;
+            color: #059669; /* Green for labels */
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        /* Yoga Timer Enhancements */
+        [id^="time-"] {
+            font-family: 'Inter', monospace; /* Monospace for timers */
+            font-weight: 600;
+            background: linear-gradient(135deg, #10b981, #059669);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .yoga-active [id^="time-"] {
+            animation: pulse 2s infinite; /* Pulsing effect when timer runs */
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Progress Circles (Enhanced) - Fixed dasharray for r=70 */
+        .progress-circle {
+            position: relative;
+            width: 160px; /* Slightly larger for impact */
+            height: 160px;
+            margin: 20px auto;
+        }
+        .progress-circle svg {
+            transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1)); /* Subtle shadow */
+        }
+        .progress-circle circle {
+            fill: none;
+            stroke-width: 12; /* Thicker for visibility */
+            transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1); /* Smoother easing */
+        }
+        .progress-circle .bg-circle {
+            stroke: #e5e7eb;
+        }
+        .progress-circle .progress-circle-fill {
+            stroke: linear-gradient(135deg, #10b981, #059669); /* Gradient stroke */
+            stroke-linecap: round;
+            stroke-dasharray: 440; /* Fixed for r=70 (2πr ≈ 440) */
+            stroke-dashoffset: 440; /* Start empty */
+        }
+        .progress-circle .progress-circle-fill.animate-fill {
+            animation: fillProgress 1.5s ease-out forwards;
+        }
+        @keyframes fillProgress {
+            to { stroke-dashoffset: 0; }
+        }
+        .progress-circle .percentage {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 20px; /* Larger text */
+            font-weight: 600;
+            color: #059669;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1); /* Subtle text shadow */
+        }
+
+        /* Table Styles */
+        #progress-table {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        #progress-table th {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            font-weight: 600;
+        }
+        #progress-table td {
+            border-bottom: 1px solid #f3f4f6;
+            transition: background-color 0.2s ease;
+        }
+        #progress-table tr:hover td {
+            background: rgba(16, 185, 129, 0.05);
+        }
+        #progress-table .total-row {
+            background: rgba(16, 185, 129, 0.1);
+            font-weight: 600;
+        }
+        #progress-table tfoot {
+            border-top: 2px solid #10b981;
+        }
+
+        /* Footer Enhancements */
+        footer {
+            background: linear-gradient(135deg, #047857, #065f46); /* Darker green gradient */
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+            margin-top: auto;
+        }
+        footer p {
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        /* Responsive Enhancements */
+        @media (max-width: 768px) {
+            .progress-circle {
+                width: 120px;
+                height: 120px;
+            }
+            .progress-circle .percentage {
+                font-size: 16px;
+            }
+            #nav button {
+                padding: 0.5rem 1rem;
+                font-size: 0.875rem;
+            }
+            .grid-cols-3 {
+                grid-template-columns: 1fr; /* Stack on mobile */
+            }
+            button {
+                min-height: 44px; /* Touch-friendly */
+            }
+        }
+
+        /* Reduced Motion for Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Error/Success Messages */
+        .text-red-600 {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid #ef4444;
+            border-radius: 8px;
+            padding: 0.5rem;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-green-50">
+    {% csrf_token %} <!-- Django CSRF token for AJAX -->
+
+    <nav id="nav" class="bg-green-50 p-4 shadow-md">
+        <!-- Navigation will be populated by JavaScript -->
+    </nav>
+
+    <main class="container mx-auto">
+        <!-- Home Page -->
+        <div id="home" class="page">
+            <div class="max-w-7xl mx-auto py-8 px-4">
+                <!-- Intro/Hero Section with Image -->
+                <section class="mb-12">
+                    <div class="relative bg-green-100 rounded-lg overflow-hidden shadow-lg">
+                        <!-- Background Image -->
+                        <img 
+                            src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" 
+                            alt="Serene meditation landscape" 
+                            class="w-full h-96 object-cover"
+                            loading="lazy"
+                        />
+                        <!-- Overlay Text -->
+                        <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
+                            <div class="text-center text-white px-4">
+                                <h1 class="text-5xl font-bold mb-4">Welcome to Meditation & Wellness</h1>
+                                <p class="text-xl max-w-2xl mx-auto mb-6">
+                                    Embark on a journey to inner peace and holistic well-being. Our app offers guided meditations, breathing exercises, and yoga sessions designed to reduce stress, improve focus, and enhance your daily life. Start your path to mindfulness today.
+                                </p>
+                                <button 
+                                    onclick="setCurrentPage('meditation')"
+                                    class="bg-green-600 text-white px-8 py-3 rounded-md hover:bg-green-700 font-semibold text-lg transition duration-200"
+                                >
+                                    Begin Your Journey
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Original Welcome and Grid Section (Slightly Adjusted for Flow) -->
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-green-800 mb-4">Discover Your Path to Wellness</h2>
+                    <p class="text-lg text-green-600 max-w-2xl mx-auto">
+                        Whether you're seeking calm amidst chaos or building a daily routine for better health, our tools are here to guide you.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                    <div class="bg-white rounded-lg shadow-md p-6 text-center">
+                        <h3 class="text-xl font-semibold text-green-700 mb-3">Meditation</h3>
+                        <p class="text-green-600 mb-4">Explore a collection of meditations for focus and inner peace.</p>
+                        <button 
+                            onclick="setCurrentPage('meditation')"
+                            class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700"
+                        >
+                            Start
+                        </button>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow-md p-6 text-center">
+                        <h3 class="text-xl font-semibold text-green-700 mb-3">Breathing</h3>
+                        <p class="text-green-600 mb-4">Try guided breathing sessions to calm your body and mind.</p>
+                        <button 
+                            onclick="setCurrentPage('breathing')"
+                            class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700"
+                        >
+                            Start
+                        </button>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow-md p-6 text-center">
+                        <h3 class="text-xl font-semibold text-green-700 mb-3">Yoga</h3>
+                        <p class="text-green-600 mb-4">Follow step-by-step yoga poses designed for wellness and healing.</p>
+                        <button 
+                            onclick="setCurrentPage('yoga')"
+                            class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700"
+                        >
+                            Start
+                        </button>
+                    </div>
+                </div>
+
+                <!-- About Us Section -->
+                <section class="bg-white rounded-lg shadow-md p-8">
+                    <h2 class="text-3xl font-bold text-center text-green-800 mb-6">About Us</h2>
+                    <p class="text-lg text-green-600 mb-6 text-center max-w-3xl mx-auto">
+                        At Meditation & Wellness, we believe everyone deserves access to tools that nurture mental and physical health. Founded by a team of wellness enthusiasts, psychologists, and developers, our app is designed to make mindfulness simple and effective.
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6">
+                                                <div>
+                            <h3 class="text-xl font-semibold text-green-700 mb-3">Our Mission</h3>
+                            <ul class="space-y-2 text-green-600">
+                                <li>• Promote daily practices for stress reduction and emotional balance.</li>
+                                <li>• Provide free, guided resources backed by science for all ages and backgrounds.</li>
+                                <li>• Build a community focused on sustainable wellness habits.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-green-700 mb-3">Our Team</h3>
+                            <p class="text-green-600 mb-3">We're a passionate group of 5: mindfulness coaches, UI/UX designers, and full-stack developers. With expertise in cognitive behavioral therapy and app development, we create experiences that truly heal.</p>
+                            <p class="text-sm text-gray-500">Contact us at wellness@meditationapp.com for collaborations or feedback.</p>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <button 
+                            onclick="setCurrentPage('progress')"
+                            class="bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700"
+                        >
+                            Track Your Progress
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Personal Plan Page -->
+        <div id="personal-plan" class="page hidden">
+            <div class="max-w-4xl mx-auto py-8 px-4">
+                <h2 class="text-3xl font-bold text-green-800 mb-6">Your Personalized Plan</h2>
+                <div id="plan-content" class="space-y-4"></div>
+                <div class="mt-6 text-center">
+                    <button onclick="setCurrentPage('home')" class="bg-green-600 text-white px-4 py-2 rounded-md">Back to Home</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login Page -->
+        <div id="login" class="page hidden">
+            <div class="max-w-md mx-auto py-8 px-4">
+                <div class="bg-white rounded-lg shadow-md p-8">
+                    <h2 class="text-2xl font-bold text-center text-green-800 mb-6">Login to Wellness</h2>
+                    <form id="login-form" class="space-y-4">
+                        <div>
+                            <label for="username" class="block text-sm font-medium text-green-700">Username</label>
+                            <input
+                                id="username"
+                                type="text"
+                                placeholder="Enter peaceful username…"
+                                class="w-full px-4 py-2 border border-green-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                                required
+                            />
+                        </div>
+                        <div>
+                            <label for="password" class="block text-sm font-medium text-green-700">Password</label>
+                            <input
+                                id="password"
+                                type="password"
+                                placeholder="Secret password for your mind…"
+                                class="w-full px-4 py-2 border border-green-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                                required
+                            />
+                        </div>
+                        <button type="submit" class="w-full bg-green-600 text-white py-2 rounded-md hover:bg-green-700">
+                            Login
+                        </button>
+                    </form>
+                    <p class="text-center mt-4 text-green-600">
+                        New to calmness? <button onclick="setCurrentPage('register')" class="text-green-800 hover:underline">Register here</button>
+                    </p>
+                    <div id="login-error" class="mt-2 text-red-600 hidden"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Register Page -->
+        <div id="register" class="page hidden">
+            <div class="max-w-md mx-auto py-8 px-4">
+                <div class="bg-white rounded-lg shadow-md p-8">
+                    <h2 class="text-2xl font-bold text-center text-green-800 mb-6">Register</h2>
+                    <form id="register-form" class="space-y-4">
+                        <div>
+                            <label for="reg-username" class="block text-sm font-medium text-green-700">Username</label>
+                            <input
+                                id="reg-username"
+                                type="text"
+                                placeholder="Username"
+                                class="w-full px-4 py-2 border border-green-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                                required
+                            />
+                        </div>
+                        <div>
+                            <label for="reg-email" class="block text-sm font-medium text-green-700">Email</label>
+                            <input
+                                id="reg-email"
+                                type="email"
+                                placeholder="Email"
+                                class="w-full px-4 py-2 border border-green-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                                required
+                            />
+                        </div>
+                        <div>
+                            <label for="reg-password" class="block text-sm font-medium text-green-700">Password</label>
+                            <input
+                                id="reg-password"
+                                type="password"
+                                placeholder="Password (min 8 chars)"
+                                class="w-full px-4 py-2 border border-green-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                                required
+                            />
+                        </div>
+                        <div>
+                            <label for="reg-confirm-password" class="block text-sm font-medium text-green-700">Confirm Password</label>
+                            <input
+                                id="reg-confirm-password"
+                                type="password"
+                                placeholder="Confirm Password"
+                                class="w-full px-4 py-2 border border-green-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                                required
+                            />
+                        </div>
+                        <button type="submit" class="w-full bg-green-600 text-white py-2 rounded-md hover:bg-green-700">
+                            Register
+                        </button>
+                    </form>
+                    <div id="register-error" class="mt-2 text-red-600 hidden"></div>
+                    <p class="text-center mt-4 text-green-600">
+                        Already have an account? <button onclick="setCurrentPage('login')" class="text-green-800 hover:underline">Login here</button>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Meditation Page -->
+        <div id="meditation" class="page hidden">
+            <div class="max-w-4xl mx-auto py-8 px-4">
+                <h2 class="text-3xl font-bold text-green-800 mb-6">Guided Meditation</h2>
+                <p class="text-lg text-green-600 mb-8">
+                    Relax and reduce stress with our guided meditation sessions.
+                </p>
+
+                <div class="mb-8">
+                    <div class="aspect-video">
+                        <iframe
+                            width="100%"
+                            height="315"
+                            src="https://www.youtube.com/embed/inpok4MKVLM"
+                            title="Guided meditation video"
+                            frameborder="0"
+                            allowfullscreen
+                            class="rounded-lg shadow-lg"
+                        ></iframe>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-2xl font-semibold text-green-800 mb-4">
+                        Available Meditations
+                    </h3>
+                    <div id="meditation-list" class="space-y-4">
+                        <!-- JS will inject meditations from the DB -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Personalization Quiz (Styled and Fixed) -->
+        <div id="quiz" class="page hidden">
+            <div class="max-w-md mx-auto py-8 px-4">
+                <div class="bg-white rounded-lg shadow-md p-8">
+                    <h2 class="text-2xl font-bold text-center text-green-800 mb-6">Personalized Meditation Quiz</h2>
+                    <p class="text-green-600 text-center mb-6">Answer these questions to get a tailored wellness plan.</p>
+                    <form id="quizForm" class="space-y-4">
+                        <div>
+                            <label for="stress">How stressed do you feel on average?</label>
+                            <select id="stress" name="stress" required class="w-full px-4 py-2 border border-green-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">Select</option>
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="anxiety">Do you struggle with anxiety?</label>
+                            <select id="anxiety" name="anxiety" required class="w-full px-4 py-2 border border-green-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">Select</option>
+                                <option value="no">No</option>
+                                <option value="sometimes">Sometimes</option>
+                                <option value="often">Often</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="focus">How well do you focus?</label>
+                            <select id="focus" name="focus" required class="w-full px-4 py-2 border border-green-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">Select</option>
+                                <option value="good">Good</option>
+                                <option value="average">Average</option>
+                                <option value="poor">Poor</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="sleep">How is your sleep quality?</label>
+                            <select id="sleep" name="sleep" required class="w-full px-4 py-2 border border-green-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="">Select</option>
+                                <option value="good">Good</option>
+                                <option value="average">Average</option>
+                                <option value="poor">Poor</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full bg-green-600 text-white py-2 rounded-md hover:bg-green-700">
+                            Get My Plan
+                        </button>
+                    </form>
+                    <div id="quizResult" class="mt-4"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Breathing Page -->
+        <div id="breathing" class="page hidden">
+            <div class="max-w-4xl mx-auto py-8 px-4">
+                <h2 class="text-3xl font-bold text-green-800 mb-6">Breathing Exercises</h2>
+                <p class="text-lg text-green-600 mb-8">
+                    Practice deep breathing to calm your mind and body.
+                </p>
+
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-2xl font-semibold text-green-800 mb-4">
+                        Available Breathing Exercises
+                    </h3>
+                    <div id="breathing-list" class="space-y-4">
+                        <!-- JS will inject breathing exercises -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Yoga Page -->
+        <div id="yoga" class="page hidden">
+            <div class="max-w-4xl mx-auto py-8 px-4">
+                <h2 class="text-3xl font-bold text-green-800 mb-6">Yoga Session</h2>
+                <p class="text-lg text-green-600 mb-6">
+                    Follow these poses for a complete beginner session. Start timers to track your practice.
+                </p>
+
+                <div id="yoga-list" class="space-y-6">
+                    <!-- JS will inject yoga poses from the DB -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Page (Time-Based) -->
+        <div id="progress" class="page hidden">
+            <div class="max-w-4xl mx-auto py-8 px-4">
+                <h2 class="text-3xl font-bold text-green-800 mb-6">Your Wellness Progress</h2>
+                <p class="text-lg text-green-600 mb-6">Track your total time invested in practices. Aim for 30 minutes per day to build lasting habits.</p>
+                
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-center">
+                        <!-- Weekly Total Time Circle -->
+                        <div>
+                            <div class="progress-circle">
+                                <svg>
+                                    <circle class="bg-circle" cx="80" cy="80" r="70"></circle>
+                                    <circle id="weekly-circle" class="progress-circle-fill" cx="80" cy="80" r="70" stroke-dasharray="440" stroke-dashoffset="440"></circle>
+                                </svg>
+                                <div class="percentage" id="weekly-percent">0/210 min</div>
+                            </div>
+                            <p class="text-lg text-green-700 mt-2">
+                                <span class="font-semibold">Weekly Total Time</span><br>
+                                <small class="text-gray-500">Target: 210 min (30 min/day)</small>
+                            </p>
+                        </div>
+                        
+                        <!-- Monthly Total Time Circle -->
+                        <div>
+                            <div class="progress-circle">
+                                <svg>
+                                    <circle class="bg-circle" cx="80" cy="80" r="70"></circle>
+                                    <circle id="monthly-circle" class="progress-circle-fill" cx="80" cy="80" r="70" stroke-dasharray="440" stroke-dashoffset="440"></circle>
+                                </svg>
+                                <div class="percentage" id="monthly-percent">0/900 min</div>
+                            </div>
+                            <p class="text-lg text-green-700 mt-2">
+                                <span class="font-semibold">Monthly Total Time</span><br>
+                                <small class="text-gray-500">Target: 900 min (30 min/day)</small>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-xl font-semibold text-green-800 mb-4">Session History</h3>
+                    <div class="overflow-x-auto">
+                        <table id="progress-table" class="min-w-full divide-y divide-gray-200">
+                            <thead>
+                                <tr class="bg-green-50">
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-green-800 uppercase tracking-wider">Date</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-green-800 uppercase tracking-wider">Duration (minutes)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="progress-tbody" class="bg-white divide-y divide-gray-200">
+                                <!-- Dynamically populated by JS -->
+                            </tbody>
+                            <tfoot id="progress-total" class="hidden"> <!-- Added: Total row -->
+                                <tr class="total-row">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">Total Time</td>
+                                    <td id="total-duration" class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-green-700">0 min</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div id="no-progress" class="text-center text-gray-500 mt-4 hidden">
+                        No sessions yet. Start a practice to build your time—aim for 30 minutes today! <br>
+                        <button onclick="setCurrentPage('yoga')" class="bg-green-600 text-white px-4 py-2 rounded-md mt-2">Start Yoga</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diary Page (Fixed and Styled) -->
+        <div id="diary" class="page hidden">
+            <div class="max-w-4xl mx-auto py-8 px-4">
+                <h2 class="text-3xl font-bold text-green-800 mb-6">Your Personal Diary</h2>
+                <p class="text-lg text-green-600 mb-6">Reflect on your wellness journey and log your thoughts daily.</p>
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <form id="diary-form" class="space-y-4 mb-6">
+                        <div>
+                            <label for="diary-input" class="block text-sm font-medium text-green-700">Today's Reflection</label>
+                            <textarea
+                                id="diary-input"
+                                name="content"
+                                placeholder="Write your thoughts here... How did your practice go? What are you grateful for?"
+                                rows="5"
+                                class="w-full px-4 py-2 border border-green-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                                required
+                            ></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-green-600 text-white py-2 rounded-md hover:bg-green-700">
+                            Save Entry
+                        </button>
+                    </form>
+                    <div id="diary-message" class="mt-4 text-green-600 hidden"></div>
+                    <div id="diary-error" class="mt-4 text-red-600 hidden"></div>
+                    <h3 class="text-xl font-semibold text-green-800 mb-4">Previous Entries</h3>
+                    <div id="diary-entries" class="space-y-4">
+                        <!-- JS will inject diary entries -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Free Time Page -->
+        <div id="free_time" class="page hidden">
+            <div class="max-w-md mx-auto py-8 px-4">
+                <div class="bg-white rounded-lg shadow-md p-8 text-center">
+                    <h1 class="text-3xl font-bold text-green-800 mb-6">Set Your Daily Free Time</h1>
+                    <p class="text-green-600 mb-6">Choose a time for your daily yoga reminder.</p>
+                    <form id="free-time-form" class="space-y-4">
+                        <div>
+                            <label for="free_time_input" class="block text-lg text-green-700 mb-2 text-left">
+                                Preferred Time (24-hour format):
+                            </label>
+                            <input
+                                id="free_time_input"
+                                type="time"
+                                class="w-full px-4 py-2 border border-green-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                                required
+                            />
+                        </div>
+                        <button type="submit" class="w-full bg-green-600 text-white py-2 rounded-md hover:bg-green-700">
+                            Save Time
+                        </button>
+                    </form>
+                    <div id="free-time-message" class="mt-4 text-green-600 hidden"></div>
+                    <div id="free-time-error" class="mt-4 text-red-600 hidden"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-green-800 text-white text-center p-6 mt-12">
+        <p>Meditation & Wellness Platform © 2025 | Nurturing Mind, Body, and Soul</p>
+    </footer>
+
+    <script>
+        /* ------------------ 1. GLOBAL STATE ------------------ */
+        let currentPage = 'home';
+        let isAuthenticated = false;
+        let currentUser  = null;
+        let freeTime = '';
+        let activeTimers = {};
+        let totalYogaDuration = 0;
+        let meditations = []; // Cache for meditations
+        let breathingExercises = []; // Cache for breathing
+        let yogaPoses = []; // Cache for yoga
+
+        const navPages = [
+            { key: 'home', label: 'Home' },
+            { key: 'meditation', label: 'Meditation' },
+            { key: 'breathing', label: 'Breathing' },
+            { key: 'yoga', label: 'Yoga', protected: true },
+            { key: 'progress', label: 'Progress', protected: true },
+            { key: 'free_time', label: 'Schedule', protected: true },
+            { key: 'quiz', label: 'Personal Quiz', protected: true },
+            { key: 'diary', label: 'Diary', protected: true },
+            { key: 'personal-plan', label: 'My Plan', protected: true }
+        ];
+
+        /* ------------------ 2. CSRF TOKEN HELPER ------------------ */
+        function getCsrfToken() {
+            const cookies = document.cookie.split(';');
+            for (let cookie of cookies) {
+                const [name, value] = cookie.trim().split('=');
+                if (name === 'csrftoken') return value;
+            }
+            return null;
+        }
+
+        /* ------------------ 3. GENERIC API CALL (Enhanced Error Handling) ------------------ */
+        async function apiCall(url, options = {}) {
+            const defaults = {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': getCsrfToken(),
+                }
+            };
+            const config = { ...defaults, ...options };
+            if (config.body && typeof config.body === 'object') {
+                config.body = JSON.stringify(config.body);
+            }
+
+            try {
+                const response = await fetch(url, config);
+                if (!response.ok) {
+                    let errorText = await response.text();
+                    try {
+                        const errorJson = JSON.parse(errorText);
+                        errorText = errorJson.error || errorJson.message || response.statusText;
+                    } catch (e) {
+                        // Fallback to raw text if not JSON
+                    }
+                    throw new Error(errorText);
+                }
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                return null;
+            }
+        }
+
+        /* ------------------ 4. NAVIGATION ------------------ */
+        function buildNavigation() {
+            const nav = document.getElementById('nav');
+            let navHtml = `<div class="container mx-auto flex flex-wrap justify-center gap-4">`;
+
+            navPages.forEach(page => {
+                navHtml += `
+                    <button onclick="setCurrentPage('${page.key}')"
+                        class="px-4 py-2 text-green-800 hover:text-green-600 font-medium"
+                        ${page.protected ? 'aria-label="Protected page - requires login"' : ''}>
+                        ${page.label}
+                    </button>
+                `;
+            });
+
+            navHtml += isAuthenticated
+                ? `<button onclick="handleLogout()" class="px-4 py-2 text-red-600 hover:text-red-800 font-medium">Logout</button>`
+                : `<button onclick="setCurrentPage('login')" class="px-4 py-2 text-green-800 hover:text-green-600">Login</button>
+                   <button onclick="setCurrentPage('register')" class="px-4 py-2 text-green-800 hover:text-green-600">Register</button>`;
+
+            navHtml += '</div>';
+            nav.innerHTML = navHtml;
+        }
+
+        function setCurrentPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+
+            const targetPage = navPages.find(p => p.key === page);
+            if (targetPage?.protected && !isAuthenticated) {
+                alert('Please login to access this feature.');
+                setCurrentPage('login');
+                return;
+            }
+
+            const element = document.getElementById(page);
+            if (element) element.classList.remove('hidden');
+            currentPage = page;
+
+            // Trigger page-specific loading
+            if (page === 'progress') updateProgressDisplay();
+            if (page === 'free_time' && isAuthenticated) loadFreeTime();
+            if (page === 'quiz' && isAuthenticated) initQuiz();
+            if (page === 'meditation') loadMeditations();
+            if (page === 'breathing') loadBreathing();
+            if (page === 'yoga') loadYoga();
+            if (page === 'personal-plan') loadPersonalPlan();
+            if (page === 'diary') loadDiary();
+
+            buildNavigation();
+        }
+
+        /* ------------------ Spotify Integration ------------------ */
+        function playSpotify(id) {
+            const url = `https://open.spotify.com/track/${id}`;
+            window.open(url, '_blank');
+        }
+
+        /* ------------------ 5. AUTHENTICATION ------------------ */
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            if (!username || !password) return alert('Fill in all fields');
+
+            const data = await apiCall('/login/', { method: 'POST', body: { username, password } });
+            if (data?.success) {
+                isAuthenticated = true;
+                currentUser  = data.user || username;
+                setCurrentPage('home');
+            } else {
+                const errorDiv = document.getElementById('login-error');
+                errorDiv.textContent = data?.message || 'Login failed.';
+                errorDiv.classList.remove('hidden');
+            }
+            buildNavigation();
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const username = document.getElementById('reg-username').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm-password').value;
+            if (!username || !email || !password || !confirm) return alert('All fields required');
+            if (password.length < 8) return alert('Password must be at least 8 characters');
+            if (password !== confirm) return alert('Passwords do not match');
+
+            const data = await apiCall('/register/', { method: 'POST', body: { username, email, password } });
+            if (data?.success) {
+                isAuthenticated = true;
+                currentUser  = data.user || username;
+                setCurrentPage('home');
+            } else {
+                const errorDiv = document.getElementById('register-error');
+                errorDiv.textContent = data?.message || 'Registration failed';
+                errorDiv.classList.remove('hidden');
+            }
+            buildNavigation();
+        }
+
+        async function handleLogout() {
+            await apiCall('/logout/', { method: 'POST' });
+            isAuthenticated = false;
+            currentUser  = null;
+            Object.values(activeTimers).forEach(timer => clearTimeout(timer));
+            activeTimers = {};
+            totalYogaDuration = 0;
+            setCurrentPage('home');
+            buildNavigation();
+        }
+
+        /* ------------------ 6. PERSONALIZED QUIZ ------------------ */
+        function initQuiz() {
+            // Clear previous results and reset form
+            const resultDiv = document.getElementById('quizResult');
+            resultDiv.innerHTML = '';
+            document.getElementById('quizForm').reset();
+        }
+
+        /* ------------------ Load Personal Plan from DB (All Analyses in Full Detail) ------------------ */
+        async function loadPersonalPlan() {
+            const planContent = document.getElementById('plan-content');
+            planContent.innerHTML = '<p class="text-gray-500 animate-pulse">Loading your personalized plans...</p>';
+
+            // Fetch all analyses from backend
+            const data = await apiCall('/user-analyses/');
+            if (!data || !data.analyses || data.analyses.length === 0) {
+                planContent.innerHTML = `
+                    <div class="bg-white p-6 rounded-lg text-center shadow-md">
+                        <h3 class="text-xl font-semibold text-green-800 mb-4">No Personalized Plans Yet</h3>
+                        <p class="text-green-700 mb-4">Take the quiz to generate your first wellness analysis.</p>
+                        <button onclick="setCurrentPage('quiz')" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700">
+                            Take the Wellness Quiz
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            // Sort by created_at descending (newest first) for safety
+            const sortedAnalyses = data.analyses.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+            // Render ALL analyses as full detailed cards
+            planContent.innerHTML = `
+                <div class="text-center mb-6">
+                    <h3 class="text-2xl font-bold text-green-800">Your Wellness Analyses</h3>
+                    <p class="text-green-600">All your personalized plans, sorted newest first.</p>
+                    <button onclick="setCurrentPage('quiz')" class="bg-green-500 text-white px-4 py-2 rounded-md mt-2 hover:bg-green-600">
+                        Take Another Quiz
+                    </button>
+                </div>
+                <div class="space-y-6 max-h-96 overflow-y-auto"> <!-- Scrollable if many -->
+                    ${sortedAnalyses.map(analysis => {
+                        const statusText = analysis.completed ? '✅ Completed' : '🕒 Pending';
+                        return `
+                            <div class="bg-white rounded-lg shadow-md p-6 border border-green-200">
+                                <div class="flex justify-between items-start mb-3">
+                                    <h4 class="text-xl font-bold text-green-800">Analysis on ${new Date(analysis.created_at).toLocaleDateString()}</h4>
+                                    <span class="text-sm font-medium ${analysis.completed ? 'text-green-600' : 'text-yellow-600'}">${statusText}</span>
+                                </div>
+                                <p class="text-green-700 mb-4">${analysis.details || 'Based on your responses, here\'s a tailored plan.'}</p>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 text-sm">
+                                    <p><strong>Stress Level:</strong> ${analysis.stress}</p>
+                                    <p><strong>Anxiety:</strong> ${analysis.anxiety}</p>
+                                    <p><strong>Focus:</strong> ${analysis.focus}</p>
+                                    <p><strong>Sleep Quality:</strong> ${analysis.sleep}</p>
+                                </div>
+
+                                <div class="p-4 bg-green-50 border-l-4 border-green-500 rounded-md mb-4">
+                                    <p class="text-lg text-green-800 font-semibold">
+                                        🌿 Recommended Focus Area: <strong>${analysis.recommended_category}</strong>
+                                    </p>
+                                </div>
+
+                                <div class="flex flex-wrap gap-3 justify-center">
+                                    <button onclick="setCurrentPage('meditation')" class="bg-green-600 text-white px-4 py-2 rounded-md text-sm">Meditation</button>
+                                    <button onclick="setCurrentPage('breathing')" class="bg-green-600 text-white px-4 py-2 rounded-md text-sm">Breathing</button>
+                                    <button onclick="setCurrentPage('yoga')" class="bg-green-600 text-white px-4 py-2 rounded-md text-sm">Yoga</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        /* ------------------ 7. LOAD CONTENT DYNAMICALLY ------------------ */
+        async function loadMeditations() {
+            const data = await apiCall('/meditation/');
+            if (!data) return;
+
+            // Cache
+            meditations.length = 0;
+            data.meditations.forEach(m => meditations.push(m));
+
+            let container = document.getElementById('meditation-list');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'meditation-list';
+                container.className = 'space-y-4';
+                const medPage = document.getElementById('meditation');
+                medPage.querySelector('.bg-white')?.appendChild(container);
+            }
+
+            container.innerHTML = data.meditations.map(m => `
+                <div class="border border-green-200 rounded-lg p-4">
+                    <p class="font-semibold text-green-700">Category: ${m.category}</p>
+                    <h4 class="text-xl font-medium text-green-800 mt-2">${m.title}</h4>
+                    <p class="text-green-600">${m.description || ''}</p>
+                    <div class="mt-3 flex gap-3">
+                        ${m.spotify_id ? `<button onclick="playSpotify('${m.spotify_id}')" class="bg-green-600 text-white px-4 py-2 rounded-md">Play on Spotify</button>` : ''}
+                        <button onclick="startAssignedActivity('meditation', ${m.id}, 600)" class="bg-green-600 text-white px-4 py-2 rounded-md">Start / Mark Complete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function loadBreathing() {
+            const data = await apiCall('/breathing/');
+            if (!data) return;
+
+            // Cache
+            breathingExercises.length = 0;
+            data.exercises.forEach(ex => breathingExercises.push(ex));
+
+            let container = document.getElementById('breathing-list');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'breathing-list';
+                container.className = 'space-y-4';
+                const page = document.getElementById('breathing');
+                page.querySelector('.bg-white')?.appendChild(container);
+            }
+
+            container.innerHTML = data.exercises.map(ex => `
+                <div class="border border-green-200 rounded-lg p-4">
+                    <h4 class="text-lg font-semibold text-green-800">${ex.name}</h4>
+                    <p class="text-green-600">${ex.description || ''}</p>
+                    <div class="mt-3">
+                        <button onclick="startAssignedActivity('breathing', ${ex.id}, ${ex.duration_seconds})" class="bg-green-600 text-white px-4 py-2 rounded-md">Start / Mark Complete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function loadYoga() {
+            const data = await apiCall('/yoga/');
+            if (!data) return;
+
+            // Cache
+            yogaPoses.length = 0;
+            data.poses.forEach(p => yogaPoses.push(p));
+
+            let container = document.getElementById('yoga-list');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'yoga-list';
+                container.className = 'space-y-6';
+                const page = document.getElementById('yoga');
+                page.appendChild(container);
+            }
+
+            container.innerHTML = data.poses.map(p => `
+                <div class="bg-white rounded-lg shadow-md p-6 border border-green-200">
+                    <h4 class="text-xl font-semibold text-green-800 mb-3">${p.name}</h4>
+                    <img src="${p.image_url || ''}" alt="${p.name}" class="w-full h-64 object-cover rounded-lg mb-4" loading="lazy"/>
+                    <p class="text-green-600 mb-4">${p.description || ''}</p>
+                    <p class="text-lg font-medium text-green-700 mb-4">Suggested time: ${p.duration_seconds}s</p>
+                    <div class="flex gap-3">
+                        <button onclick="startAssignedActivity('yoga', ${p.id}, ${p.duration_seconds})" class="bg-green-600 text-white px-4 py-2 rounded-md flex-1">Start Timer</button>
+                        <button onclick="completeAssignedActivity(${p.id}, ${p.duration_seconds})" class="bg-red-600 text-white px-4 py-2 rounded-md flex-1">Mark Complete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* ------------------ Activity Completion ------------------ */
+        function startAssignedActivity(type, id, duration_seconds, analysis_id = null) {
+            alert(`Starting ${type} activity — when you finish, press 'Mark Complete' or wait ${Math.round(duration_seconds / 60)} minutes.`);
+
+            // Auto-complete after duration (for short sessions only)
+            if (duration_seconds <= 3600 && duration_seconds > 0) {
+                const timer = setTimeout(() => {
+                    completeAssignedActivity(id, duration_seconds, analysis_id);
+                }, duration_seconds * 1000);
+                activeTimers[id] = timer; // Track for cleanup
+            }
+        }
+
+        async function completeAssignedActivity(id, duration_seconds, analysis_id = null) {
+            const payload = { duration_seconds };
+            if (analysis_id) payload.analysis_id = analysis_id; // Associate with quiz if provided
+
+            const res = await apiCall('/complete-analysis/', { method: 'POST', body: payload });
+            if (res?.success) {
+                alert('Activity completed! Your progress has been updated.');
+                // Clear timer if active
+                if (activeTimers[id]) {
+                    clearTimeout(activeTimers[id]);
+                    delete activeTimers[id];
+                }
+                // Refresh relevant pages
+                if (currentPage === 'progress') updateProgressDisplay();
+                if (currentPage === 'yoga' || currentPage === 'breathing' || currentPage === 'meditation') {
+                    // Reload content to update statuses if needed
+                    if (currentPage === 'yoga') loadYoga();
+                    else if (currentPage === 'breathing') loadBreathing();
+                    else if (currentPage === 'meditation') loadMeditations();
+                }
+            } else {
+                alert(res?.message || 'Could not mark activity complete');
+            }
+        }
+
+        /* ------------------ 8. FREE TIME HANDLING ------------------ */
+        async function loadFreeTime() {
+            const data = await apiCall('/free-time/');
+        if (data?.free_time) {
+            document.getElementById('free_time_input').value = data.free_time;
+        }
+    }
+
+    async function handleFreeTimeSubmit(e) {
+        e.preventDefault();
+        const timeInput = document.getElementById('free_time_input').value;
+        if (!timeInput) return alert('Please select a time');
+
+        const res = await apiCall('/free-time/', { method: 'POST', body: { free_time: timeInput } });
+        const messageDiv = document.getElementById('free-time-message');
+        const errorDiv = document.getElementById('free-time-error');
+
+        if (res?.success) {
+            messageDiv.textContent = `Time saved successfully! You'll get reminders at ${timeInput}.`;
+            messageDiv.classList.remove('hidden');
+            errorDiv.classList.add('hidden');
+        } else {
+            errorDiv.textContent = res?.message || 'Failed to save time';
+            errorDiv.classList.remove('hidden');
+            messageDiv.classList.add('hidden');
+        }
+    }
+
+    /* ------------------ 9. SUMMARY / DIARY HANDLING ------------------ */
+    async function loadDiary() {
+        const data = await apiCall('/api/diary/');
+        const diaryEntries = document.getElementById('diary-entries');
+        diaryEntries.innerHTML = '';
+
+        if (data?.entries?.length) {
+            data.entries.forEach(entry => {
+                const div = document.createElement('div');
+                div.className = 'bg-gray-50 p-4 rounded-lg border-l-4 border-green-400';
+                div.innerHTML = `
+                    <p class="text-sm text-gray-600 mb-2">${new Date(entry.created_at).toLocaleString()}</p>
+                    <p class="text-green-700">${entry.content}</p>
+                `;
+                diaryEntries.appendChild(div);
+            });
+        } else {
+            diaryEntries.innerHTML = '<p class="text-gray-500 text-center italic">No entries yet. Start writing your first reflection!</p>';
+        }
+    }
+
+    async function handleDiarySubmit(e) {
+        e.preventDefault();
+        const diaryInput = document.getElementById('diary-input');
+        const content = diaryInput.value.trim();
+
+        const messageDiv = document.getElementById('diary-message');
+        const errorDiv = document.getElementById('diary-error');
+
+        if (!content) return alert('Please write something in your diary.');
+
+        const res = await apiCall('/api/diary/', { method: 'POST', body: { content } });
+
+        if (res?.success) {
+            diaryInput.value = '';
+            messageDiv.textContent = 'Diary entry saved successfully!';
+            messageDiv.classList.remove('hidden');
+            errorDiv.classList.add('hidden');
+            loadDiary(); // Reload entries
+        } else {
+            errorDiv.textContent = res?.error || 'Failed to save diary entry';
+            errorDiv.classList.remove('hidden');
+            messageDiv.classList.add('hidden');
+        }
+    }
+
+    /* ------------------ 10. PROGRESS ------------------ */
+   /* ------------------ 10. PROGRESS (Time-Based) ------------------ */
+async function updateProgressDisplay() {
+if (!isAuthenticated) return;
+const data = await apiCall('/progress/') || {
+weekly: { time: 0, target: 210 },
+monthly: { time: 0, target: 900 },
+sessions: []
+};
+
+// Update circles with time data
+if (data.weekly) updateProgressCircle('weekly', data.weekly.time, data.weekly.target, 'min');
+if (data.monthly) updateProgressCircle('monthly', data.monthly.time, data.monthly.target, 'min');
+
+const tbody = document.getElementById('progress-tbody');
+const noProgressDiv = document.getElementById('no-progress');
+const totalFooter = document.getElementById('progress-total');
+const totalDurationEl = document.getElementById('total-duration');
+
+if (tbody && noProgressDiv && totalFooter && totalDurationEl) {
+    if (data.sessions.length > 0) {
+        tbody.innerHTML = data.sessions.map(s => `
+            <tr>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${s.date}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${s.duration_minutes} min</td>
+            </tr>
+        `).join('');
+        
+        // Calculate and show total time from sessions
+        const totalTime = data.sessions.reduce((sum, s) => sum + (s.duration_minutes || 0), 0);
+        totalDurationEl.textContent = `${totalTime} min`;
+        totalFooter.classList.remove('hidden');
+        
+        noProgressDiv.classList.add('hidden');
+    } else {
+        tbody.innerHTML = '';
+        totalFooter.classList.add('hidden');
+        noProgressDiv.classList.remove('hidden');
+    }
+}
+}
+
+function updateProgressCircle(type, currentTime, targetTime, unit = 'min') {
+const circle = document.getElementById(`${type}-circle`);
+const percentEl = document.getElementById(`${type}-percent`);
+const circ = 440; // Consistent with CSS for r=70
+const percentVal = targetTime ? (currentTime / targetTime) * 100 : 0;
+const offset = circ - (percentVal / 100) * circ;
+
+if (circle) circle.style.strokeDashoffset = offset;
+if (percentEl) percentEl.textContent = `${currentTime}/${targetTime} ${unit}`;
+
+// Optional: Add color based on progress (e.g., green if >80%)
+if (percentVal >= 80) {
+    circle.style.stroke = '#059669'; // Darker green for high progress
+} else {
+    circle.style.stroke = 'linear-gradient(135deg, #10b981, #059669)';
+}
+}
+
+    /* ------------------ 11. INITIALIZATION ------------------ */
+    async function initApp() {
+        // Check authentication
+        const auth = await apiCall('/check-auth/');
+        isAuthenticated = auth?.authenticated || false;
+        currentUser   = auth?.user || null;
+
+        if (isAuthenticated) {
+            await loadFreeTime(); // Load user prefs
+        }
+
+        buildNavigation();
+        setCurrentPage('home');
+    }
+
+    // Event listeners for forms (attach after DOM ready)
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('login-form').addEventListener('submit', handleLogin);
+        document.getElementById('register-form').addEventListener('submit', handleRegister);
+        document.getElementById('free-time-form').addEventListener('submit', handleFreeTimeSubmit);
+        document.getElementById('diary-form').addEventListener('submit', handleDiarySubmit);
+        // Quiz listener already attached directly above
+
+        initApp();
+    });
+</script>
