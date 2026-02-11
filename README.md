@@ -1,4 +1,4 @@
-🧘‍♀️ Meditation & Wellness Platform
+##🧘‍♀️ Meditation & Wellness Platform ##
 
 A modern web-based Meditation & Wellness Platform designed to help users reduce stress, improve focus, and build healthy daily habits through guided meditation, breathing exercises, and mood tracking.
 
